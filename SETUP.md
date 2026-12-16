@@ -69,12 +69,16 @@ Open the game now. You should get credits and see the countdown to the first lau
 
 ## Step 7. Make yourself an admin
 
-The admin page is at **https://abhi1628.github.io/skyrocket/admin.html**.
+Do step 6 first, or the sign-in link will open the wrong page.
 
-1. Open the admin page and sign in. If you haven't set up Google yet, type your email and click **Send link**. Use the email of your Supabase account, because Supabase's built-in email only sends to members of your Supabase project (to email players you'd need your own email service, which this game doesn't need).
-2. Open the link from your inbox on the same device. The admin page will say **Not an admin yet** and show a short SQL command with your user ID.
-3. Copy it, paste it into Supabase **SQL Editor** → **New query**, and click **Run**.
-4. Reload the admin page.
+1. Open **https://abhi1628.github.io/skyrocket/admin.html**.
+2. Type **the email address you use to log in to Supabase** and click **Send link**. (Supabase's free built-in email only sends to people on your Supabase account, so another address won't receive it. It also sends only a few emails per hour, so don't click Send repeatedly.)
+3. Open the email "Your Magic Link" (check spam) and click **Log In** on the same device and browser. You land back on the admin page.
+4. The page says **Not an admin yet** and shows a short SQL command that contains your user ID. Click **Copy**.
+5. In Supabase, open **SQL Editor** → **New query**, paste it and click **Run**. It should say "Success".
+6. Reload the admin page. You now see mission control.
+
+The **Sign in with Google** button only appears once you've set up Google (optional section below). Until then, use the email link.
 
 From the admin page you can pause and resume launches, change bet limits, the house edge and starting credits, search players, add or remove credits, ban players from betting, and see every launch's result.
 
@@ -125,6 +129,8 @@ Now **Save progress** → **Continue with Google** turns a guest into a saved ac
 | "Guest play is switched off" | Turn on anonymous sign-ins (step 3). |
 | "The database isn't set up yet" | Run `supabase/setup.sql` (step 2). |
 | Stuck on "Connecting" | Check that the URL and key in `config.js` are right, and that the Supabase project isn't paused. |
+| A page showing `provider is not enabled` | Google isn't switched on in Supabase yet. Use the email link, or do the Google section below. |
+| The email link opens `localhost` or an error page | Set the Site URL and Redirect URLs (step 6), then send a new link. |
 | Google returns to an error page | Check the redirect URLs in steps 6 and A5. |
 | "Google linking isn't switched on yet" | Turn on **Allow manual linking** (step 3). |
 

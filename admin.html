@@ -63,11 +63,10 @@ dialog::backdrop{background:#020a0ecc}
 <main class="wrap">
   <section id="signin" class="card signin" hidden>
     <h2>Sign in</h2>
-    <p class="muted">Mission control is for admins only. Sign in with the account you made an admin in Supabase.</p>
-    <button class="gbtn" id="gIn">Sign in with Google</button>
-    <div class="or">or get a sign-in link by email</div>
+    <p class="muted">Mission control is for admins only. Enter the email address of your Supabase account and we'll send you a sign-in link.</p>
     <div class="row"><input class="in" id="email" type="email" placeholder="you@example.com" autocomplete="email" style="flex:1"><button class="btn" id="sendLink">Send link</button></div>
     <p id="signMsg" class="muted"></p>
+    <div id="gBox" hidden><div class="or">or</div><button class="gbtn" id="gIn">Sign in with Google</button></div>
   </section>
 
   <section id="notAdmin" class="card signin" hidden>

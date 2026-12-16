@@ -101,6 +101,14 @@ $('cleanup').onclick = async () => {
   try { const r = await rpc('admin_cleanup', {p_days: 30}); toast(`Deleted ${r.deleted_rounds} old launches`); loadRounds(); }
   catch (e) { toast(e.message, true); }
 };
+// Show the Google button only when Google sign-in is switched on in Supabase.
+async function checkGoogle() {
+  try {
+    const cfg = window.SKYROCKET_CONFIG;
+    const r = await fetch(cfg.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/settings', {headers: {apikey: cfg.SUPABASE_KEY}});
+    const j = await r.json(); $('gBox').hidden = !(j.external && j.external.google);
+  } catch (e) { $('gBox').hidden = true; }
+}
 $('gIn').onclick = async () => {
   const {error} = await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: here()}});
   if (error) $('signMsg').textContent = /not enabled/i.test(error.message) ? 'Google sign-in isn\'t set up yet. Use the email link instead.' : error.message;
@@ -110,7 +118,7 @@ $('sendLink').onclick = async () => {
   if (!/^\S+@\S+\.\S+$/.test(email)) return ($('signMsg').textContent = 'Enter your email address.');
   $('signMsg').textContent = 'Sending…';
   const {error} = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: here()}});
-  $('signMsg').textContent = error ? error.message : 'Check your inbox and open the link on this device.';
+  $('signMsg').textContent = error ? (/rate limit/i.test(error.message) ? 'Too many emails sent. Wait an hour and try again.' : error.message) : `Link sent to ${email}. Open it on this device (check spam too).`;
 };
 $('signOut').onclick = async () => { await sb.auth.signOut(); location.replace(here()); };
 $('copySql').onclick = () => navigator.clipboard.writeText($('adminSql').textContent).then(() => toast('Copied'));
@@ -119,7 +127,7 @@ async function route(session) {
   me = session && session.user;
   $('signOut').hidden = !me || me.is_anonymous;
   $('who').textContent = me && !me.is_anonymous ? (me.email || '') : '';
-  if (!me || me.is_anonymous) return show('signin');
+  if (!me || me.is_anonymous) { checkGoogle(); return show('signin'); }
   const admin = await rpc('is_admin').catch(() => false);
   if (!admin) {
     $('adminSql').textContent = `update public.profiles set is_admin = true\nwhere id = '${me.id}';`;

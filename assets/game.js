@@ -551,13 +551,23 @@ function press() {
 }
 
 // ---- account: guest by default, Google to keep progress
+let googleOn = null; // null = unknown yet
+async function checkGoogle() {
+  // Supabase lists which sign-in providers are switched on. Hide Google buttons when it's off.
+  try {
+    const cfg = window.SKYROCKET_CONFIG;
+    const r = await fetch(cfg.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/settings', {headers: {apikey: cfg.SUPABASE_KEY}});
+    const j = await r.json(); googleOn = !!(j.external && j.external.google);
+  } catch (e) { googleOn = null; }
+  return googleOn;
+}
 const here = () => location.origin + location.pathname;
 const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 function renderAcct() {
   const b = $('acct');
   if (!me) { b.style.display = 'none'; return; }
   b.style.display = '';
-  b.textContent = me.is_anonymous ? 'Save progress' : 'Account';
+  b.textContent = me.is_anonymous ? (googleOn === false ? 'Guest' : 'Save progress') : 'Account';
   b.className = 'ghost acct' + (me.is_anonymous ? '' : ' saved');
 }
 function openAcct(mode) {
@@ -567,6 +577,8 @@ function openAcct(mode) {
   } else if (me && !me.is_anonymous) {
     const email = me.email || (me.user_metadata && me.user_metadata.email) || 'your Google account';
     $('dlgBody').innerHTML = `<h2>Your account</h2><p>Signed in as <b>${esc(email)}</b>. Your credits, level and rockets are saved, so you can play on any device.</p><button class="ghost" id="out" style="min-height:44px;padding:8px 18px">Sign out</button>`;
+  } else if (googleOn === false) {
+    $('dlgBody').innerHTML = `<h2>Playing as a guest</h2><p>Your credits, level and rockets are saved in this browser. Saving progress to a Google account isn't available yet, so keep using this browser to keep your pilot.</p><button class="linkbtn" id="stay">OK</button>`;
   } else {
     $('dlgBody').innerHTML = `<h2>Keep your progress</h2><p>You're playing as a guest, so your credits and level live in this browser only. Link Google to keep them safe and play on any device.</p><button class="gbtn" id="gLink">${G}Continue with Google</button><button class="linkbtn" id="gIn">Already saved a pilot before? Sign in instead</button>`;
   }
@@ -576,6 +588,7 @@ function openAcct(mode) {
     if (error) $('dlgErr').textContent = /manual linking/i.test(error.message) ? 'Google linking isn\'t switched on yet. The site owner needs to enable "Manual linking" in Supabase.' : /provider is not enabled/i.test(error.message) ? 'Google sign-in isn\'t set up yet.' : error.message;
   });
   on('gIn', async () => {
+    if (googleOn !== true && await checkGoogle() === false) { $('dlgErr').textContent = 'Google sign-in isn\'t set up yet.'; return; }
     const {error} = await sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: here()}});
     if (error) $('dlgErr').textContent = /provider is not enabled/i.test(error.message) ? 'Google sign-in isn\'t set up yet.' : error.message;
   });
@@ -693,6 +706,7 @@ requestAnimationFrame(tick);
     session = data.session;
   }
   me = session.user; renderAcct();
+  checkGoogle().then(renderAcct);
   sb.auth.onAuthStateChange((ev, s) => {
     if (!s || !s.user) return;
     const switched = me && s.user.id !== me.id;
