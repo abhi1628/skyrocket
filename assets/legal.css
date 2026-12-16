@@ -1,0 +1,10 @@
+:root{color-scheme:dark}
+body{margin:0;background:#061820;color:#ecf5f3;font:16px/1.65 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 56px}
+h1,h2{line-height:1.2}
+h1{font-size:32px;margin:16px 0 4px}
+h2{font-size:19px;margin:28px 0 8px}
+p,li{color:#cfe2e0}
+a{color:#5fd8ff}
+.muted{color:#8fb3b6;font-size:14px}
+.foot{margin-top:40px}
