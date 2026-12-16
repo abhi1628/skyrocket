@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skyrocket</title>
+<meta name="description" content="Skyrocket: a multiplayer play-money rocket game. Bet, watch the rocket climb through the sky into deep space, and cash out before it explodes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230d2b38'/%3E%3Cg transform='rotate(45 16 16)'%3E%3Cpath d='M16 4c4 3 5 8 5 13l-5 4-5-4c0-5 1-10 5-13z' fill='%23f6efe3'/%3E%3Cpath d='M16 4c2 1.5 3.4 3.5 4.2 6h-8.4C12.6 7.5 14 5.5 16 4z' fill='%23ff5b3a'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/game.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0d2b38"/><g transform="rotate(45 16 16)"><path d="M16 4c4 3 5 8 5 13l-5 4-5-4c0-5 1-10 5-13z" fill="#f6efe3"/><path d="M16 4c2 1.5 3.4 3.5 4.2 6h-8.4C12.6 7.5 14 5.5 16 4z" fill="#ff5b3a"/><circle cx="16" cy="13" r="2.2" fill="#5fd8ff"/><path d="M11 17l-3 5 4-1zM21 17l3 5-4-1z" fill="#ff5b3a"/><path d="M14 22l2 6 2-6z" fill="#ffb38a"/></g></svg>
+    <h1>Skyrocket</h1>
+  </div>
+  <div class="pill online" id="online" title="Pilots with the game open right now"><i class="dot"></i><b id="onN">Connecting</b></div>
+  <div class="pill lvl" title="Pilot level"><b id="lvl">Lv 1</b><div class="xp"><i id="xp"></i></div></div>
+  <div class="pill"><small>Credits</small><b id="bal" class="num">—</b><button class="ghost refuel-off" id="refuel">Refuel</button></div>
+  <button class="ghost acct" id="acct">Save progress</button>
+  <button class="ghost icon" id="mute" aria-label="Sound on"></button>
+</div></header>
+
+<div class="wrap main">
+  <section class="stage" aria-label="Launch">
+    <div class="hist" id="hist" aria-label="Recent launches"></div>
+    <div class="sky">
+      <canvas id="cv"></canvas>
+      <div class="zone" id="zone">On the pad</div>
+      <div id="banner"></div>
+      <div class="hud">
+        <div id="mult" class="num wait">Connecting</div>
+        <div id="status"></div>
+        <div class="bar" id="barW"><i id="bar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="card">
+      <h3>Your bet <small id="limits"></small></h3>
+      <div class="amt">
+        <button id="minus" aria-label="Decrease bet">−</button>
+        <input id="amt" type="number" inputmode="decimal" min="1" step="1" value="10" aria-label="Bet amount">
+        <button id="plus" aria-label="Increase bet">+</button>
+      </div>
+      <div class="quick" id="quick"></div>
+      <button class="go" id="go">Place bet</button>
+      <button id="stageBtn">Drop stage<small></small></button>
+      <label class="opt"><input type="checkbox" id="autoOn"> Auto cash out at <input type="number" id="autoAt" min="1.01" step="0.01" value="2.00" aria-label="Auto cash out multiplier">×</label>
+      <label class="opt"><input type="checkbox" id="autoBet"> Bet automatically every round</label>
+    </div>
+    <div class="card">
+      <h3>Missions <small id="misDone"></small></h3>
+      <ul class="mis" id="mis"></ul>
+    </div>
+    <div class="card stats">
+      <div><b id="sStreak">0</b><span>Win streak</span></div>
+      <div><b id="sBest">—</b><span>Best cash out</span></div>
+      <div><b id="sNet">0.00</b><span>Net result</span></div>
+    </div>
+    <div class="card">
+      <h3>Pilots on this launch</h3>
+      <label class="field"><span>Your pilot name</span><input id="nick" maxlength="18" autocomplete="off"></label>
+      <ul id="crew"></ul>
+      <p class="note" id="crewNote"></p>
+    </div>
+  </aside>
+</div>
+
+<section class="wrap hangar">
+  <h2>Hangar</h2>
+  <p>Earn XP on every launch and from missions. New rockets unlock as you level up.</p>
+  <div class="skins" id="skins"></div>
+  <div class="how">
+    <div><b>How to play</b><p>Place a bet before lift-off. The multiplier climbs as the rocket flies. Tap Cash out before it explodes to win your bet times the multiplier.</p></div>
+    <div><b>Drop a stage</b><p>Once a flight, bank half your bet at the current multiplier and let the other half keep climbing.</p></div>
+    <div><b>Fly together</b><p>Everyone shares the same launches: you see each other's bets and cash outs as they happen.</p></div>
+    <div><b>Shortcuts</b><p>Space bar places a bet or cashes out. S drops a stage. M mutes sound.</p></div>
+  </div>
+</section>
+
+<footer><div class="wrap">Skyrocket. Play credits only: no real money can be deposited, won or withdrawn.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="acctDlg">
+  <button class="ghost icon close" id="dlgClose" aria-label="Close">✕</button>
+  <div id="dlgBody"></div>
+  <p class="err" id="dlgErr"></p>
+</dialog>
+
+<div id="notice" role="alert"><div><h2 id="noticeH"></h2><p id="noticeP"></p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="assets/game.js"></script>
+</body>
+</html>
